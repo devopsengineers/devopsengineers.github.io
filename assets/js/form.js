@@ -1,61 +1,43 @@
-function validation(email) {
-  var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-  return re.test(String(email).toLowerCase());
-}
+document.addEventListener("input", (event) => {
+  const form = event.target.closest(".submit-email-form");
+  if (form) form.querySelector('[role="status"]').textContent = "";
+});
 
+document.addEventListener("submit", async (event) => {
+  const form = event.target;
+  if (!form.matches(".submit-email-form")) return;
+  event.preventDefault();
 
-function validation(email) {
-  var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-  return re.test(String(email).toLowerCase());
-}
+  const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return;
+  const input = form.elements.email;
+  const status = form.querySelector('[role="status"]');
+  const retry = "Invites are temporarily unavailable. Please try again later.";
+  button.disabled = true;
+  input.readOnly = true;
+  status.textContent = "Requesting your invitation...";
 
-document.querySelectorAll(".submit-email-form").forEach(function (button) {
-  button.addEventListener("click", function (event) {
-    event.preventDefault();
-
-    var modal = button.closest(".relative");
-    var email = modal.querySelector('input[type="email"]').value;
-
-    // Show 'please wait' message
-    var waitMessage = modal.querySelector("#invitation-wait");
-    if (waitMessage) waitMessage.style.display = "block";
-
-    if (validation(email)) {
-      fetch("https://60jg71nvag.execute-api.us-east-1.amazonaws.com/prod/invite", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: email }),
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          // Update these selectors to be specific to the modal
-          var modalId = modal.id;
-          if (data.message === "Invitation sent.") {
-            modal.querySelector("#invitation-sent").style.display = "block";
-          } else if (data.message === "Invitation pending.") {
-            modal.querySelector("#invitation-pending").style.display = "block";
-          } else if (data.message === "Invitation already.") {
-            modal.querySelector("#invitation-already").style.display = "block";
-          } else {
-            modal.querySelector("#invitation-error").style.display = "block";
-          }
-
-          // Hide 'please wait' message
-          if (waitMessage) waitMessage.style.display = "none";
-        })
-        .catch((error) => {
-          modal.querySelector("#invitation-error").style.display = "block";
-          console.error("Error:", error);
-
-          // Hide 'please wait' message
-          if (waitMessage) waitMessage.style.display = "none";
-        });
+  try {
+    const response = await fetch("https://60jg71nvag.execute-api.us-east-1.amazonaws.com/prod/invite", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: input.value.trim() }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const { message } = await response.json();
+    if (response.status === 400) {
+      status.textContent = message === "Invalid email address"
+        ? "Enter a valid email address."
+        : "We couldn't send an invite for this request.";
+    } else if (response.ok && ["Invitation sent.", "Invitation pending.", "Invitation already."].includes(message)) {
+      status.textContent = "Check your email for a Slack invitation.";
     } else {
-      modal.querySelector("#invitation-email-format").style.display = "block";
-      // Hide 'please wait' message
-      if (waitMessage) waitMessage.style.display = "none";
+      status.textContent = retry;
     }
-  });
+  } catch {
+    status.textContent = retry;
+  } finally {
+    input.readOnly = false;
+    button.disabled = false;
+  }
 });
