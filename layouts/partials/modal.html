@@ -10,24 +10,17 @@
             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
-        <div class="relative w-auto pb-8">
-          <form id="submit-email" class="space-y-4" action="#" autocomplete="off">
-            <div>
-              <p class="text-sm text-left lg:text-base text-neutral-500 my-4">Submit your email address and you will get an invite shortly thereafter with a link to the Slack channel.</p>
-              <p id="invitation-sent" style="display: none; color: #64748b; margin-bottom: 8px">Invitation sent! You should get an email shortly!</p>
-              <p id="invitation-wait" style="display: none; color: #c08552; margin-bottom: 8px">Please wait while we process your request...</p>
-              <p id="invitation-pending" style="display: none; color: #64748b; margin-bottom: 8px">Your invitation is still pending!</p>
-              <p id="invitation-already" style="display: none; color: #64748b; margin-bottom: 8px">You are already on the team!</p>
-              <p id="invitation-error" style="display: none; color: #f50610; margin-bottom: 8px">There was an error...please try again later.</p>
-              <p id="invitation-email-format" style="display: none; color: #f50610; margin-bottom: 8px">Your email appears invalid.</p>
-              <input type="email" name="email" id="email" class="bg-neutral-50 border border-neutral-300 text-neutral-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5" placeholder="Email Address" required />
-            </div>
-          </form>
-        </div>
-        <div class="flex items-center justify-end gap-4">
-          <button type="button" class="ms-3 text-neutral-500 bg-white hover:bg-neutral-100 focus:ring-4 focus:outline-none focus:ring-primary-300 rounded-lg border border-neutral-200 text-sm font-medium px-5 py-2.5 hover:text-neutral-900 focus:z-10" @click="modalOpen = false">Close</button>
-          <button type="button" class="submit-email-form text-white bg-primary-500 hover:bg-primary-600 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Request</button>
-        </div>
+        <form class="submit-email-form" method="post">
+          <div class="relative w-auto pb-8">
+            <p class="text-sm text-left lg:text-base text-neutral-500 my-4">Enter your email address to request a Slack invitation.</p>
+            <p role="status" class="text-sm text-neutral-700 mb-2"></p>
+            <input type="email" name="email" aria-label="Email address" autocomplete="email" maxlength="254" class="bg-neutral-50 border border-neutral-300 text-neutral-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5" placeholder="Email Address" required />
+          </div>
+          <div class="flex items-center justify-end gap-4">
+            <button type="button" class="ms-3 text-neutral-500 bg-white hover:bg-neutral-100 focus:ring-4 focus:outline-none focus:ring-primary-300 rounded-lg border border-neutral-200 text-sm font-medium px-5 py-2.5 hover:text-neutral-900 focus:z-10" @click="modalOpen = false">Close</button>
+            <button type="submit" class="text-white bg-primary-500 hover:bg-primary-600 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Request</button>
+          </div>
+        </form>
       </div>
     </div>
   </template>
